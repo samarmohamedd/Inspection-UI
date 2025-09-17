@@ -40,8 +40,8 @@
   <div *ngIf="!loading && !error" class="dashboard-content">
     <!-- Statistics Cards -->
     <div class="stats-grid">
-      <!-- Entities Stats -->
-      <mat-card class="stat-card entities-card">
+      <!-- Entities Stats (Admin Only) -->
+      <mat-card *ngIf="isAdmin" class="stat-card entities-card">
         <mat-card-content>
           <div class="stat-header">
             <mat-icon class="stat-icon">business</mat-icon>
@@ -65,8 +65,8 @@
         </mat-card-actions>
       </mat-card>
 
-      <!-- Inspectors Stats -->
-      <mat-card class="stat-card inspectors-card">
+      <!-- Inspectors Stats (Admin Only) -->
+      <mat-card *ngIf="isAdmin" class="stat-card inspectors-card">
         <mat-card-content>
           <div class="stat-header">
             <mat-icon class="stat-icon">people</mat-icon>

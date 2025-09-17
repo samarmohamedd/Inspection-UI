@@ -145,6 +145,45 @@
         min-height: 24px;
       }
 
+      .score-info {
+        .score-value {
+          font-weight: 600;
+          padding: 4px 8px;
+          border-radius: 4px;
+          font-size: 12px;
+
+          &.score-high {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+          }
+
+          &.score-medium {
+            background-color: #fff3e0;
+            color: #f57c00;
+          }
+
+          &.score-low {
+            background-color: #ffebee;
+            color: #d32f2f;
+          }
+        }
+
+        .score-pending {
+          color: var(--mat-sys-on-surface-variant);
+          font-style: italic;
+        }
+      }
+
+      .completed-date {
+        color: var(--mat-sys-on-surface);
+        font-size: 14px;
+
+        .not-completed {
+          color: var(--mat-sys-on-surface-variant);
+          font-style: italic;
+        }
+      }
+
       .action-buttons {
         display: flex;
         gap: 4px;

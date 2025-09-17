@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AuthGuard, NoAuthGuard } from './core/guards/auth.guard';
+import { AdminGuard } from './core/guards/admin.guard';
 import { LoginComponent } from './auth/login/login.component';
 import { RegisterComponent } from './auth/register/register.component';
 
@@ -26,38 +27,38 @@ export const routes: Routes = [
     canActivate: [AuthGuard]
   },
 
-  // Entities Management Routes
+  // Entities Management Routes (Admin Only)
   {
     path: 'entities',
     loadComponent: () => import('./features/entities/entities-list/entities-list.component').then(m => m.EntitiesListComponent),
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard, AdminGuard]
   },
   {
     path: 'entities/create',
     loadComponent: () => import('./features/entities/entity-form/entity-form.component').then(m => m.EntityFormComponent),
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard, AdminGuard]
   },
   {
     path: 'entities/edit/:id',
     loadComponent: () => import('./features/entities/entity-form/entity-form.component').then(m => m.EntityFormComponent),
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard, AdminGuard]
   },
 
-  // Inspectors Management Routes
+  // Inspectors Management Routes (Admin Only)
   {
     path: 'inspectors',
     loadComponent: () => import('./features/inspectors/inspectors-list/inspectors-list.component').then(m => m.InspectorsListComponent),
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard, AdminGuard]
   },
   {
     path: 'inspectors/create',
     loadComponent: () => import('./features/inspectors/inspector-form/inspector-form.component').then(m => m.InspectorFormComponent),
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard, AdminGuard]
   },
   {
     path: 'inspectors/edit/:id',
     loadComponent: () => import('./features/inspectors/inspector-form/inspector-form.component').then(m => m.InspectorFormComponent),
-    canActivate: [AuthGuard]
+    canActivate: [AuthGuard, AdminGuard]
   },
 
   // Inspector Visits Management Routes
@@ -74,6 +75,11 @@ export const routes: Routes = [
   {
     path: 'visits/edit/:id',
     loadComponent: () => import('./features/visits/visit-form/visit-form.component').then(m => m.VisitFormComponent),
+    canActivate: [AuthGuard]
+  },
+  {
+    path: 'visits/view/:id',
+    loadComponent: () => import('./features/visits/visit-view/visit-view.component').then(m => m.VisitViewComponent),
     canActivate: [AuthGuard]
   },
 

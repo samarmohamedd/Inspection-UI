@@ -1,0 +1,400 @@
+.visit-view-container {
+  padding: 0;
+  max-width: 100%;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding: 0 4px;
+
+  .header-content {
+    .page-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--mat-sys-on-surface);
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: var(--mat-sys-primary);
+      }
+    }
+
+    .page-description {
+      margin: 0;
+      color: var(--mat-sys-on-surface-variant);
+      font-size: 14px;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+}
+
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  h3 {
+    margin: 0 0 8px 0;
+    color: var(--mat-sys-on-surface);
+  }
+
+  p {
+    margin: 0 0 24px 0;
+    color: var(--mat-sys-on-surface-variant);
+    max-width: 400px;
+  }
+}
+
+.error-container mat-icon {
+  color: var(--mat-sys-error);
+}
+
+.visit-details {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// Workflow Card Styles
+.workflow-card {
+  border: 2px solid var(--mat-sys-primary);
+  background: linear-gradient(135deg, rgba(var(--mat-sys-primary-rgb), 0.05) 0%, rgba(var(--mat-sys-primary-rgb), 0.02) 100%);
+
+  mat-card-header {
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--mat-sys-primary);
+    }
+  }
+
+  .workflow-section {
+    .current-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding: 16px;
+      background: rgba(var(--mat-sys-surface-variant-rgb), 0.3);
+      border-radius: 8px;
+
+      .status-label {
+        font-weight: 600;
+        color: var(--mat-sys-on-surface);
+      }
+
+      .current-status-chip {
+        font-size: 14px;
+        font-weight: 600;
+      }
+    }
+
+    .workflow-actions {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+
+      .workflow-btn {
+        min-width: 160px;
+        height: 48px;
+        font-size: 16px;
+        font-weight: 600;
+
+        mat-icon {
+          margin-right: 8px;
+        }
+      }
+    }
+
+    .workflow-progress {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 0;
+
+      .progress-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        min-width: 100px;
+
+        .step-icon {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: var(--mat-sys-surface-variant);
+          color: var(--mat-sys-on-surface-variant);
+          transition: all 0.3s ease;
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+          }
+
+          &.active {
+            background: var(--mat-sys-primary);
+            color: var(--mat-sys-on-primary);
+          }
+
+          &.current {
+            background: var(--mat-sys-secondary);
+            color: var(--mat-sys-on-secondary);
+            box-shadow: 0 0 0 4px rgba(var(--mat-sys-secondary-rgb), 0.3);
+          }
+        }
+
+        .step-label {
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--mat-sys-on-surface-variant);
+          text-align: center;
+        }
+
+        &.active .step-label {
+          color: var(--mat-sys-primary);
+        }
+
+        &.current .step-label {
+          color: var(--mat-sys-secondary);
+        }
+      }
+
+      .progress-connector {
+        flex: 1;
+        height: 2px;
+        background: var(--mat-sys-outline-variant);
+        margin: 0 16px;
+        transition: all 0.3s ease;
+
+        &.active {
+          background: var(--mat-sys-primary);
+        }
+      }
+    }
+  }
+}
+
+// Info Card Styles
+.info-card {
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .info-item {
+    label {
+      display: block;
+      font-weight: 600;
+      color: var(--mat-sys-on-surface-variant);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .value {
+      color: var(--mat-sys-on-surface);
+      
+      strong {
+        font-weight: 600;
+      }
+
+      .sub-value {
+        font-size: 14px;
+        color: var(--mat-sys-on-surface-variant);
+        margin-top: 4px;
+      }
+    }
+  }
+}
+
+.score-value {
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 14px;
+  
+  &.score-high {
+    background-color: #e8f5e8;
+    color: #2e7d32;
+  }
+  
+  &.score-medium {
+    background-color: #fff3e0;
+    color: #f57c00;
+  }
+  
+  &.score-low {
+    background-color: #ffebee;
+    color: #d32f2f;
+  }
+}
+
+.notes-card {
+  .notes-content {
+    white-space: pre-wrap;
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+.violations-card {
+  .violation-item {
+    width: 100%;
+    padding: 16px 0;
+
+    .violation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+
+      .violation-code {
+        font-weight: 600;
+        color: var(--mat-sys-primary);
+      }
+
+      .severity-chip {
+        font-size: 12px;
+        min-height: 24px;
+      }
+    }
+
+    .violation-description {
+      margin: 0;
+      line-height: 1.5;
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+}
+
+.no-violations-card {
+  .no-violations-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      margin: 0 0 8px 0;
+      color: var(--mat-sys-on-surface);
+    }
+
+    p {
+      margin: 0;
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+
+    .header-actions {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .workflow-section {
+    .workflow-actions {
+      flex-direction: column;
+      align-items: stretch;
+
+      .workflow-btn {
+        min-width: auto;
+        width: 100%;
+      }
+    }
+
+    .workflow-progress {
+      flex-direction: column;
+      gap: 16px;
+
+      .progress-connector {
+        width: 2px;
+        height: 32px;
+        margin: 0;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .workflow-section {
+    .current-status {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .workflow-progress {
+      .progress-step {
+        min-width: 80px;
+
+        .step-icon {
+          width: 40px;
+          height: 40px;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+          }
+        }
+
+        .step-label {
+          font-size: 11px;
+        }
+      }
+    }
+  }
+}

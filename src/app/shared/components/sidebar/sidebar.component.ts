@@ -18,6 +18,7 @@ interface NavigationItem {
   icon: string;
   route: string;
   description?: string;
+  adminOnly?: boolean;
 }
 
 @Component({
@@ -39,27 +40,30 @@ interface NavigationItem {
 export class SidebarComponent implements OnInit, OnDestroy {
   isAuthenticated = false;
   currentUser: any = null;
-  
+
   private destroy$ = new Subject<void>();
 
-  navigationItems: NavigationItem[] = [
+  allNavigationItems: NavigationItem[] = [
     {
       label: 'Dashboard',
       icon: 'dashboard',
       route: '/dashboard',
-      description: 'Overview and statistics'
+      description: 'Overview and statistics',
+      adminOnly: true
     },
     {
       label: 'Entities',
       icon: 'business',
       route: '/entities',
-      description: 'Manage entities to inspect'
+      description: 'Manage entities to inspect',
+      adminOnly: true
     },
     {
       label: 'Inspectors',
       icon: 'people',
       route: '/inspectors',
-      description: 'Manage inspector accounts'
+      description: 'Manage inspector accounts',
+      adminOnly: true
     },
     {
       label: 'Inspector Visits',
@@ -68,6 +72,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
       description: 'Manage inspection visits'
     }
   ];
+
+  navigationItems: NavigationItem[] = [];
 
   constructor(
     private authService: AuthService,
@@ -81,12 +87,36 @@ export class SidebarComponent implements OnInit, OnDestroy {
       .subscribe(authState => {
         this.isAuthenticated = authState.isAuthenticated;
         this.currentUser = authState.user;
+        this.updateNavigationItems();
       });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private updateNavigationItems(): void {
+    if (this.isAuthenticated && this.currentUser) {
+      this.navigationItems = this.allNavigationItems.filter(item => {
+        // If item is admin-only, check if user is admin
+        if (item.adminOnly) {
+          return this.isAdmin();
+        }
+        // Otherwise, show the item
+        return true;
+      });
+    } else {
+      this.navigationItems = [];
+    }
+  }
+
+  private isAdmin(): boolean {
+    if (!this.currentUser) return false;
+
+    // Check if user role is admin (case-insensitive)
+    const userRole = this.currentUser.roleName || this.currentUser.role?.name || '';
+    return userRole.toLowerCase() === 'administrator' || userRole.toLowerCase() === 'admin';
   }
 
   onNavigate(route: string): void {

@@ -44,6 +44,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   user: AuthUser | null = null;
   loading = true;
   error: string | null = null;
+  isAdmin = false;
 
   stats: DashboardStats = {
     totalEntities: 0,
@@ -80,7 +81,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(authState => {
         this.user = authState.user;
+        this.isAdmin = this.checkIsAdmin();
       });
+  }
+
+  private checkIsAdmin(): boolean {
+    if (!this.user) return false;
+
+    // Check if user role is admin (case-insensitive)
+    const userRole = this.user.roleName ||  '';
+    return userRole.toLowerCase() === 'administrator' || userRole.toLowerCase() === 'admin';
   }
 
   private loadDashboardData(): void {

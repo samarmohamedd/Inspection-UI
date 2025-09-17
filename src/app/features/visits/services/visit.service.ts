@@ -1,16 +1,20 @@
 import { Injectable } from '@angular/core';
 import { Observable, BehaviorSubject, throwError, forkJoin } from 'rxjs';
-import { map, catchError, tap, finalize } from 'rxjs/operators';
+import { map, catchError, tap } from 'rxjs/operators';
 
 import {
   ApiClient,
   InspectionVisitDto,
   CreateInspectionVisitDto,
   UpdateInspectionVisitDto,
+  CompleteInspectionVisitDto,
+  CreateViolationDto,
+  ViolationSeverity,
   EntityToInspectDto,
   InspectorDto,
   InspectionStatus
 } from '../../../services/api-client.generated';
+import { AuthService } from '../../../core/services/auth.service';
 
 export interface VisitListState {
   visits: InspectionVisitDto[];
@@ -32,7 +36,10 @@ export class VisitService {
 
   public visitsState$ = this.visitsStateSubject.asObservable();
 
-  constructor(private apiClient: ApiClient) {}
+  constructor(
+    private apiClient: ApiClient,
+    private authService: AuthService
+  ) {}
 
   // Get all visits
   loadVisits(): Observable<InspectionVisitDto[]> {
@@ -56,6 +63,40 @@ export class VisitService {
         return throwError(() => error);
       })
     );
+  }
+
+  // Get visits for current inspector (my visits)
+  loadMyVisits(): Observable<InspectionVisitDto[]> {
+    this.updateState({ loading: true, error: null });
+
+    return this.apiClient.myVisits().pipe(
+      tap(visits => {
+        this.updateState({
+          visits,
+          loading: false,
+          total: visits.length
+        });
+      }),
+      catchError(error => {
+        console.error('Failed to load my visits:', error);
+        this.updateState({
+          loading: false,
+          error: 'Failed to load your visits. Please try again.'
+        });
+        return throwError(() => error);
+      })
+    );
+  }
+
+  // Load visits based on user role
+  loadVisitsForCurrentUser(): Observable<InspectionVisitDto[]> {
+    const currentUser = this.authService.getCurrentUser();
+
+    if (this.isInspector(currentUser?.roleName)) {
+      return this.loadMyVisits();
+    } else {
+      return this.loadVisits();
+    }
   }
 
   // Get visit by ID
@@ -123,6 +164,24 @@ export class VisitService {
     );
   }
 
+  // Complete visit (for inspectors)
+  completeVisit(id: number, completeData: CompleteInspectionVisitDto): Observable<InspectionVisitDto> {
+    return this.apiClient.complete(id, completeData).pipe(
+      tap(completedVisit => {
+        // Update the visit in the current state
+        const currentState = this.visitsStateSubject.value;
+        const updatedVisits = currentState.visits.map(visit =>
+          visit.id === id ? completedVisit : visit
+        );
+        this.updateState({ visits: updatedVisits });
+      }),
+      catchError(error => {
+        console.error('Failed to complete visit:', error);
+        return throwError(() => error);
+      })
+    );
+  }
+
   // Get available entities for visits
   getEntities(): Observable<EntityToInspectDto[]> {
     return this.apiClient.entitiesAll().pipe(
@@ -176,6 +235,65 @@ export class VisitService {
     const statusOptions = this.getStatusOptions();
     const option = statusOptions.find(opt => opt.value === status);
     return option?.color || '';
+  }
+
+  // Check if user is inspector
+  isInspector(roleName?: string): boolean {
+    return roleName?.toLowerCase() === 'inspector';
+  }
+
+  // Check if current user is inspector
+  isCurrentUserInspector(): boolean {
+    const currentUser = this.authService.getCurrentUser();
+    return this.isInspector(currentUser?.roleName);
+  }
+
+  // Get violation severity options
+  getViolationSeverityOptions(): { value: ViolationSeverity; label: string; color: string }[] {
+    return [
+      { value: ViolationSeverity._1, label: 'Low', color: 'accent' },
+      { value: ViolationSeverity._2, label: 'Medium', color: 'warn' },
+      { value: ViolationSeverity._3, label: 'High', color: 'warn' }
+    ];
+  }
+
+  // Get violation severity label
+  getViolationSeverityLabel(severity?: ViolationSeverity): string {
+    const severityOptions = this.getViolationSeverityOptions();
+    const option = severityOptions.find(opt => opt.value === severity);
+    return option?.label || 'Unknown';
+  }
+
+  // Check if visit can be completed by current user
+  canCompleteVisit(visit: InspectionVisitDto): boolean {
+    const currentUser = this.authService.getCurrentUser();
+
+    // Only inspectors can complete visits
+    if (!this.isInspector(currentUser?.roleName)) {
+      return false;
+    }
+
+    // Visit must be scheduled or in progress (not completed or cancelled)
+    if (visit.status !== InspectionStatus._1 && visit.status !== InspectionStatus._2) {
+      return false;
+    }
+
+    // For inspector role, they can only complete their own visits
+    return visit.inspectorId?.toString() === currentUser?.id;
+  }
+
+  // Check if visit can be updated by current user
+  canUpdateVisit(visit: InspectionVisitDto): boolean {
+    const currentUser = this.authService.getCurrentUser();
+
+    // Admins can update any visit
+    if (!this.isInspector(currentUser?.roleName)) {
+      return true;
+    }
+
+    // Inspectors can only update their own visits that are not completed
+    return visit.inspector?.userId?.toString() === currentUser?.id &&
+           visit.status !== InspectionStatus._3;
   }
 
   // Clear state

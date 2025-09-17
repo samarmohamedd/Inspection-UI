@@ -20,7 +20,8 @@ import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 
 import { VisitService, VisitListState } from '../services/visit.service';
 import { InspectionVisitDto, InspectionStatus } from '../../../services/api-client.generated';
-import { ConfirmDeleteDialogComponent } from '../../entities/entities-list/entities-list.component';
+import { ConfirmDeleteDialogComponent } from '../../../shared/components/confirm-delete-dialog/confirm-delete-dialog.component';
+import { CompleteVisitDialogComponent } from '../complete-visit-dialog/complete-visit-dialog.component';
 
 @Component({
   selector: 'app-visits-list',
@@ -44,15 +45,16 @@ import { ConfirmDeleteDialogComponent } from '../../entities/entities-list/entit
   styleUrls: ['./visits-list.component.scss']
 })
 export class VisitsListComponent implements OnInit, OnDestroy {
-  displayedColumns: string[] = ['entity', 'inspector', 'scheduledDate', 'status', 'createdAt', 'actions'];
-  
+  displayedColumns: string[] = ['entity', 'inspector', 'scheduledDate', 'status', 'score', 'completedAt', 'actions'];
+
   visits: InspectionVisitDto[] = [];
   filteredVisits: InspectionVisitDto[] = [];
   loading = false;
   error: string | null = null;
-  
+  isInspector = false;
+
   searchControl = new FormControl('');
-  
+
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -63,6 +65,7 @@ export class VisitsListComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.isInspector = this.visitService.isCurrentUserInspector();
     this.loadVisits();
     this.setupSearch();
     this.subscribeToVisitState();
@@ -74,7 +77,7 @@ export class VisitsListComponent implements OnInit, OnDestroy {
   }
 
   private loadVisits(): void {
-    this.visitService.loadVisits()
+    this.visitService.loadVisitsForCurrentUser()
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (visits) => {
@@ -137,9 +140,36 @@ export class VisitsListComponent implements OnInit, OnDestroy {
   }
 
   onEditVisit(visit: InspectionVisitDto): void {
-    if (visit.id) {
+    if (visit.id && this.canUpdateVisit(visit)) {
       this.router.navigate(['/visits/edit', visit.id]);
     }
+  }
+
+  onViewVisit(visit: InspectionVisitDto): void {
+    if (visit.id) {
+      this.router.navigate(['/visits/view', visit.id]);
+    }
+  }
+
+  onCompleteVisit(visit: InspectionVisitDto): void {
+    if (!visit.id || !this.canCompleteVisit(visit)) return;
+
+    const visitDescription = `${visit.entityToInspect?.name || 'Unknown Entity'}`;
+
+    const dialogRef = this.dialog.open(CompleteVisitDialogComponent, {
+      width: '600px',
+      data: {
+        visit: visit,
+        title: 'Complete Visit',
+        message: `Complete the inspection visit for "${visitDescription}"`
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result && visit.id) {
+        this.completeVisit(visit.id, result);
+      }
+    });
   }
 
   onDeleteVisit(visit: InspectionVisitDto): void {
@@ -204,5 +234,39 @@ export class VisitsListComponent implements OnInit, OnDestroy {
 
   getInspectorName(visit: InspectionVisitDto): string {
     return visit.inspector?.fullName || 'Unknown Inspector';
+  }
+
+  private completeVisit(visitId: number, completeData: any): void {
+    this.visitService.completeVisit(visitId, completeData)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Visit completed successfully!', 'Close', {
+            duration: 3000,
+            panelClass: ['success-snackbar']
+          });
+        },
+        error: (error) => {
+          console.error('Error completing visit:', error);
+          this.snackBar.open('Failed to complete visit. Please try again.', 'Close', {
+            duration: 5000,
+            panelClass: ['error-snackbar']
+          });
+        }
+      });
+  }
+
+  canCompleteVisit(visit: InspectionVisitDto): boolean {
+    return this.visitService.canCompleteVisit(visit);
+  }
+
+  canUpdateVisit(visit: InspectionVisitDto): boolean {
+    return this.visitService.canUpdateVisit(visit);
+  }
+
+  canDeleteVisit(visit: InspectionVisitDto): boolean {
+    // Only non-inspectors (admins) can delete visits
+    // Also check that the visit is not completed to prevent data integrity issues
+    return !this.isInspector && visit.status !== InspectionStatus._3;
   }
 }

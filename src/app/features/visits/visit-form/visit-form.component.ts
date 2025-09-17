@@ -75,9 +75,19 @@ export class VisitFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // Check if inspector is trying to create a new visit (not allowed)
+    if (!this.isEditMode && this.visitService.isCurrentUserInspector()) {
+      this.snackBar.open('Inspectors cannot create new visits. Only administrators can schedule visits.', 'Close', {
+        duration: 5000,
+        panelClass: ['error-snackbar']
+      });
+      this.router.navigate(['/visits']);
+      return;
+    }
+
     this.checkEditMode();
     this.loadFormData();
-    
+
     if (this.isEditMode && this.visitId) {
       this.loadVisit(this.visitId);
     }
@@ -131,11 +141,21 @@ export class VisitFormComponent implements OnInit, OnDestroy {
 
   private loadVisit(id: number): void {
     this.loading = true;
-    
+
     this.visitService.getVisit(id)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (visit) => {
+          // Check if inspector is trying to edit a visit that's not theirs
+          if (!this.visitService.canUpdateVisit(visit)) {
+            this.snackBar.open('You do not have permission to edit this visit.', 'Close', {
+              duration: 5000,
+              panelClass: ['error-snackbar']
+            });
+            this.router.navigate(['/visits']);
+            return;
+          }
+
           this.populateForm(visit);
           this.loading = false;
         },

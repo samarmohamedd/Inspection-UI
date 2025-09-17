@@ -1,0 +1,193 @@
+<div class="complete-visit-dialog">
+  <div class="dialog-header">
+    <h2 mat-dialog-title>
+      <mat-icon>check_circle</mat-icon>
+      Complete Visit
+    </h2>
+    <button mat-icon-button mat-dialog-close class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="completeForm" class="complete-form">
+      <!-- Visit Information -->
+      <div class="visit-info-section">
+        <mat-card class="visit-info-card">
+          <mat-card-content>
+            <div class="visit-details">
+              <div class="detail-item">
+                <span class="label">Entity:</span>
+                <span class="value">{{ data.visit.entityToInspect?.name }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Scheduled:</span>
+                <span class="value">{{ formatDateTime(data.visit.scheduledAt) }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="label">Inspector:</span>
+                <span class="value">{{ data.visit.inspector?.fullName }}</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Score Section -->
+      <div class="form-section">
+        <h3 class="section-title">
+          <mat-icon>star</mat-icon>
+          Inspection Score
+        </h3>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Score (0-100)</mat-label>
+          <input 
+            matInput 
+            type="number" 
+            min="0" 
+            max="100" 
+            formControlName="score"
+            placeholder="Enter inspection score">
+          <mat-hint>Enter a score between 0 and 100</mat-hint>
+          <mat-error *ngIf="completeForm.get('score')?.hasError('required')">
+            Score is required
+          </mat-error>
+          <mat-error *ngIf="completeForm.get('score')?.hasError('min')">
+            Score must be at least 0
+          </mat-error>
+          <mat-error *ngIf="completeForm.get('score')?.hasError('max')">
+            Score cannot exceed 100
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Notes Section -->
+      <div class="form-section">
+        <h3 class="section-title">
+          <mat-icon>note</mat-icon>
+          Completion Notes
+        </h3>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Notes (Optional)</mat-label>
+          <textarea 
+            matInput 
+            formControlName="notes"
+            rows="4"
+            placeholder="Add any additional notes about the inspection..."></textarea>
+          <mat-hint>Optional notes about the inspection completion</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- Violations Section -->
+      <div class="form-section">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>warning</mat-icon>
+            Violations Found
+          </h3>
+          <button 
+            type="button" 
+            mat-raised-button 
+            color="accent" 
+            (click)="addViolation()"
+            class="add-violation-btn">
+            <mat-icon>add</mat-icon>
+            Add Violation
+          </button>
+        </div>
+
+        <div class="violations-container" *ngIf="violations.length > 0">
+          <mat-card 
+            *ngFor="let violation of violations.controls; let i = index" 
+            class="violation-card"
+            [formGroup]="$any(violation)">
+            
+            <mat-card-header class="violation-header">
+              <mat-card-title class="violation-title">
+                Violation {{ i + 1 }}
+              </mat-card-title>
+              <button 
+                type="button" 
+                mat-icon-button 
+                color="warn" 
+                (click)="removeViolation(i)"
+                matTooltip="Remove violation">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-header>
+
+            <mat-card-content class="violation-content">
+              <div class="violation-form-row">
+                <mat-form-field appearance="outline" class="violation-code-field">
+                  <mat-label>Violation Code</mat-label>
+                  <input 
+                    matInput 
+                    formControlName="code"
+                    placeholder="e.g., V001">
+                  <mat-error *ngIf="violation.get('code')?.hasError('required')">
+                    Code is required
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="violation-severity-field">
+                  <mat-label>Severity</mat-label>
+                  <mat-select formControlName="severity">
+                    <mat-option 
+                      *ngFor="let severity of severityOptions" 
+                      [value]="severity.value">
+                      <span [style.color]="severity.color">
+                        {{ severity.label }}
+                      </span>
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="violation.get('severity')?.hasError('required')">
+                    Severity is required
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Description</mat-label>
+                <textarea 
+                  matInput 
+                  formControlName="description"
+                  rows="3"
+                  placeholder="Describe the violation..."></textarea>
+                <mat-error *ngIf="violation.get('description')?.hasError('required')">
+                  Description is required
+                </mat-error>
+              </mat-form-field>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <div class="no-violations-message" *ngIf="violations.length === 0">
+          <mat-icon>check_circle</mat-icon>
+          <p>No violations added. Click "Add Violation" to record any issues found during inspection.</p>
+        </div>
+      </div>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <div class="actions-container">
+      <button 
+        mat-button 
+        mat-dialog-close
+        class="cancel-btn">
+        Cancel
+      </button>
+      
+      <button 
+        mat-raised-button 
+        color="primary" 
+        (click)="onComplete()"
+        [disabled]="completeForm.invalid || isSubmitting"
+        class="complete-btn">
+        <mat-icon *ngIf="!isSubmitting">check_circle</mat-icon>
+        <mat-spinner *ngIf="isSubmitting" diameter="20"></mat-spinner>
+        {{ isSubmitting ? 'Completing...' : 'Complete Visit' }}
+      </button>
+    </div>
+  </mat-dialog-actions>
+</div>

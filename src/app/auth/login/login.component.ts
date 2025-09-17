@@ -38,7 +38,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   hidePassword = true;
   loading = false;
   error: string | null = null;
-  returnUrl = '/dashboard';
+  returnUrl = ''; // Will be determined based on user role
 
   private destroy$ = new Subject<void>();
 
@@ -52,8 +52,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    // Get return URL from route parameters or default to dashboard
-    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
+    // Get return URL from route parameters (will be used in getRedirectUrl if present)
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '';
 
     // Subscribe to auth state changes
     this.authService.authState$
@@ -90,7 +90,10 @@ export class LoginComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (user) => {
             console.log('Login successful:', user);
-            this.router.navigate([this.returnUrl]);
+
+            // Determine redirect URL based on user role
+            const redirectUrl = this.getRedirectUrl(user);
+            this.router.navigate([redirectUrl]);
           },
           error: (error) => {
             console.error('Login failed:', error);
@@ -99,6 +102,25 @@ export class LoginComponent implements OnInit, OnDestroy {
         });
     } else {
       this.markFormGroupTouched();
+    }
+  }
+
+  private getRedirectUrl(user: any): string {
+    // If there's a specific return URL from query params, use it
+    const queryReturnUrl = this.route.snapshot.queryParams['returnUrl'];
+    if (queryReturnUrl) {
+      return queryReturnUrl;
+    }
+
+    // Check if user is admin
+    const userRole = user.roleName || '';
+    const isAdmin = userRole.toLowerCase() === 'administrator' || userRole.toLowerCase() === 'admin';
+
+    // Redirect based on role
+    if (isAdmin) {
+      return '/dashboard';
+    } else {
+      return '/visits'; // Inspector visits for non-admin users
     }
   }
 

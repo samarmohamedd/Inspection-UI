@@ -1,0 +1,243 @@
+<div class="visit-view-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <mat-icon>visibility</mat-icon>
+        Visit Details
+      </h1>
+      <p class="page-description">View and manage inspection visit</p>
+    </div>
+    <div class="header-actions">
+      <button mat-button (click)="onBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Visits
+      </button>
+      <button 
+        *ngIf="visit && canUpdateVisit()"
+        mat-raised-button 
+        color="primary" 
+        (click)="onEdit()">
+        <mat-icon>edit</mat-icon>
+        Edit Visit
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading visit details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="loadVisit()">
+      Try Again
+    </button>
+  </div>
+
+  <!-- Visit Details -->
+  <div *ngIf="visit && !loading && !error" class="visit-details">
+    
+    <!-- Status Workflow Section (for inspectors) -->
+    <mat-card *ngIf="isInspector && canManageWorkflow()" class="workflow-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>timeline</mat-icon>
+          Visit Workflow
+        </mat-card-title>
+        <mat-card-subtitle>Update visit status</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="workflow-section">
+          <div class="current-status">
+            <span class="status-label">Current Status:</span>
+            <mat-chip [color]="getStatusColor(visit.status)" class="current-status-chip">
+              {{ getStatusLabel(visit.status) }}
+            </mat-chip>
+          </div>
+          
+          <div class="workflow-actions">
+            <!-- Start Visit Button (Planned → In Progress) -->
+            <button 
+              *ngIf="visit.status === getPlannedStatus()"
+              mat-raised-button 
+              color="primary"
+              (click)="onStartVisit()"
+              class="workflow-btn">
+              <mat-icon>play_arrow</mat-icon>
+              Start Visit
+            </button>
+
+            <!-- Complete Visit Button (In Progress → Completed) -->
+            <button 
+              *ngIf="visit.status === getInProgressStatus()"
+              mat-raised-button 
+              color="accent"
+              (click)="onCompleteVisit()"
+              class="workflow-btn">
+              <mat-icon>check_circle</mat-icon>
+              Complete Visit
+            </button>
+
+            <!-- Cancel Visit Button (Planned/In Progress → Cancelled) -->
+            <button 
+              *ngIf="visit.status === getPlannedStatus() || visit.status === getInProgressStatus()"
+              mat-raised-button 
+              color="warn"
+              (click)="onCancelVisit()"
+              class="workflow-btn">
+              <mat-icon>cancel</mat-icon>
+              Cancel Visit
+            </button>
+          </div>
+
+          <!-- Workflow Progress Indicator -->
+          <div class="workflow-progress">
+            <div class="progress-step" [class.active]="(visit.status ?? 0) >= getPlannedStatus()" [class.current]="visit.status === getPlannedStatus()">
+              <div class="step-icon">
+                <mat-icon>schedule</mat-icon>
+              </div>
+              <span class="step-label">Planned</span>
+            </div>
+            <div class="progress-connector" [class.active]="(visit.status ?? 0) > getPlannedStatus()"></div>
+            <div class="progress-step" [class.active]="(visit.status ?? 0) >= getInProgressStatus()" [class.current]="visit.status === getInProgressStatus()">
+              <div class="step-icon">
+                <mat-icon>play_arrow</mat-icon>
+              </div>
+              <span class="step-label">In Progress</span>
+            </div>
+            <div class="progress-connector" [class.active]="(visit.status ?? 0) > getInProgressStatus()"></div>
+            <div class="progress-step" [class.active]="visit.status === getCompletedStatus() || visit.status === getCancelledStatus()" [class.current]="visit.status === getCompletedStatus() || visit.status === getCancelledStatus()">
+              <div class="step-icon">
+                <mat-icon>{{ visit.status === getCompletedStatus() ? 'check_circle' : 'cancel' }}</mat-icon>
+              </div>
+              <span class="step-label">{{ visit.status === getCompletedStatus() ? 'Completed' : visit.status === getCancelledStatus() ? 'Cancelled' : 'Final' }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Basic Information -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-card-title>Basic Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Entity to Inspect:</label>
+            <div class="value">
+              <strong>{{ visit.entityToInspect?.name || 'Unknown Entity' }}</strong>
+              <div *ngIf="visit.entityToInspect?.address" class="sub-value">
+                {{ visit.entityToInspect?.address }}
+              </div>
+              <div *ngIf="visit.entityToInspect?.category" class="sub-value">
+                Category: {{ getCategoryLabel(visit.entityToInspect?.category) }}
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Inspector:</label>
+            <div class="value">
+              <strong>{{ visit.inspector?.fullName || 'Unknown Inspector' }}</strong>
+              <div *ngIf="visit.inspector?.email" class="sub-value">
+                {{ visit.inspector?.email }}
+              </div>
+              <div *ngIf="visit.inspector?.phone" class="sub-value">
+                {{ visit.inspector?.phone }}
+              </div>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <label>Scheduled Date:</label>
+            <div class="value">{{ formatDateTime(visit.scheduledAt) }}</div>
+          </div>
+
+          <div class="info-item">
+            <label>Status:</label>
+            <div class="value">
+              <mat-chip [color]="getStatusColor(visit.status)">
+                {{ getStatusLabel(visit.status) }}
+              </mat-chip>
+            </div>
+          </div>
+
+          <div class="info-item" *ngIf="visit.score !== null && visit.score !== undefined">
+            <label>Score:</label>
+            <div class="value">
+              <span class="score-value"
+                    [class.score-high]="visit.score >= 80"
+                    [class.score-medium]="visit.score >= 60 && visit.score < 80"
+                    [class.score-low]="visit.score < 60">
+                {{ visit.score }}/100
+              </span>
+            </div>
+          </div>
+
+          <div class="info-item" *ngIf="visit.completedAt">
+            <label>Completed Date:</label>
+            <div class="value">{{ formatDateTime(visit.completedAt) }}</div>
+          </div>
+
+          <div class="info-item">
+            <label>Created Date:</label>
+            <div class="value">{{ formatDateTime(visit.createdAt) }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Notes Section -->
+    <mat-card *ngIf="visit.notes" class="notes-card">
+      <mat-card-header>
+        <mat-card-title>Notes</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <p class="notes-content">{{ visit.notes }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Violations Section -->
+    <mat-card *ngIf="visit.violations && visit.violations.length > 0" class="violations-card">
+      <mat-card-header>
+        <mat-card-title>Violations Found ({{ visit.violations.length }})</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list>
+          <mat-list-item *ngFor="let violation of visit.violations; let i = index">
+            <div class="violation-item">
+              <div class="violation-header">
+                <span class="violation-code">{{ violation.code || 'V' + (i + 1) }}</span>
+                <mat-chip 
+                  [color]="getViolationSeverityColor(violation.severity)"
+                  class="severity-chip">
+                  {{ getViolationSeverityLabel(violation.severity) }}
+                </mat-chip>
+              </div>
+              <p class="violation-description">{{ violation.description }}</p>
+            </div>
+            <mat-divider *ngIf="i < visit.violations.length - 1"></mat-divider>
+          </mat-list-item>
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- No Violations Message -->
+    <mat-card *ngIf="visit.status === getCompletedStatus() && (!visit.violations || visit.violations.length === 0)" class="no-violations-card">
+      <mat-card-content>
+        <div class="no-violations-message">
+          <mat-icon color="primary">check_circle</mat-icon>
+          <h3>No Violations Found</h3>
+          <p>This inspection was completed with no violations recorded.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
