@@ -1,0 +1,184 @@
+<div class="visits-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <mat-icon>assignment</mat-icon>
+        Inspector Visits Management
+      </h1>
+      <p class="page-description">Manage inspection visits and schedules</p>
+    </div>
+    <div class="header-actions">
+      <button 
+        mat-raised-button 
+        color="primary" 
+        (click)="onCreateVisit()"
+        class="create-button">
+        <mat-icon>add_task</mat-icon>
+        Schedule Visit
+      </button>
+    </div>
+  </div>
+
+  <!-- Search and Filters -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search visits</mat-label>
+          <input 
+            matInput 
+            [formControl]="searchControl"
+            placeholder="Search by entity, inspector, status, or notes">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        
+        <div class="filter-actions">
+          <button 
+            mat-icon-button 
+            (click)="onRefresh()"
+            matTooltip="Refresh">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Data Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      <!-- Loading State -->
+      <div *ngIf="loading" class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Loading visits...</p>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error && !loading" class="error-container">
+        <mat-icon color="warn">error</mat-icon>
+        <p>{{ error }}</p>
+        <button mat-raised-button color="primary" (click)="onRefresh()">
+          Try Again
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!loading && !error && filteredVisits.length === 0 && visits.length === 0" class="empty-container">
+        <mat-icon>assignment_turned_in</mat-icon>
+        <h3>No visits scheduled</h3>
+        <p>Get started by scheduling your first inspection visit.</p>
+        <button mat-raised-button color="primary" (click)="onCreateVisit()">
+          <mat-icon>add_task</mat-icon>
+          Schedule Visit
+        </button>
+      </div>
+
+      <!-- No Search Results -->
+      <div *ngIf="!loading && !error && filteredVisits.length === 0 && visits.length > 0" class="no-results-container">
+        <mat-icon>search_off</mat-icon>
+        <h3>No matching visits</h3>
+        <p>Try adjusting your search criteria.</p>
+        <button mat-button (click)="searchControl.setValue('')">
+          Clear Search
+        </button>
+      </div>
+
+      <!-- Data Table -->
+      <div *ngIf="!loading && !error && filteredVisits.length > 0" class="table-container">
+        <table mat-table [dataSource]="filteredVisits" class="visits-table">
+          
+          <!-- Entity Column -->
+          <ng-container matColumnDef="entity">
+            <th mat-header-cell *matHeaderCellDef>Entity</th>
+            <td mat-cell *matCellDef="let visit">
+              <div class="entity-info">
+                <strong>{{ getEntityName(visit) }}</strong>
+                <div class="entity-address" *ngIf="visit.entityToInspect?.address">
+                  {{ visit.entityToInspect.address }}
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Inspector Column -->
+          <ng-container matColumnDef="inspector">
+            <th mat-header-cell *matHeaderCellDef>Inspector</th>
+            <td mat-cell *matCellDef="let visit">
+              <div class="inspector-info">
+                <strong>{{ getInspectorName(visit) }}</strong>
+                <div class="inspector-email" *ngIf="visit.inspector?.email">
+                  {{ visit.inspector.email }}
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Scheduled Date Column -->
+          <ng-container matColumnDef="scheduledDate">
+            <th mat-header-cell *matHeaderCellDef>Scheduled</th>
+            <td mat-cell *matCellDef="let visit">
+              <div class="scheduled-date">
+                {{ formatDateTime(visit.scheduledDate) }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let visit">
+              <mat-chip 
+                [color]="getStatusColor(visit.status)"
+                class="status-chip">
+                {{ getStatusLabel(visit.status) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Created Date Column -->
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>Created</th>
+            <td mat-cell *matCellDef="let visit">
+              {{ formatDate(visit.createdAt) }}
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let visit">
+              <div class="action-buttons">
+                <button 
+                  mat-icon-button 
+                  (click)="onEditVisit(visit)"
+                  matTooltip="Edit visit"
+                  color="primary">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button 
+                  mat-icon-button 
+                  (click)="onDeleteVisit(visit)"
+                  matTooltip="Delete visit"
+                  color="warn">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <!-- Results Summary -->
+      <div *ngIf="!loading && !error && filteredVisits.length > 0" class="results-summary">
+        <p>
+          Showing {{ filteredVisits.length }} of {{ visits.length }} visits
+          <span *ngIf="searchControl.value">(filtered)</span>
+        </p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

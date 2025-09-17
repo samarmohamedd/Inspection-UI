@@ -1,0 +1,67 @@
+<mat-sidenav-container class="sidebar-container">
+  <mat-sidenav 
+    #sidenav 
+    mode="side" 
+    opened="true" 
+    class="sidebar"
+    [fixedInViewport]="true"
+    [fixedTopGap]="0"
+    [fixedBottomGap]="0">
+    
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+      <div class="app-logo">
+        <mat-icon class="logo-icon">assignment_turned_in</mat-icon>
+        <h2 class="app-title">Inspection UI</h2>
+      </div>
+      <mat-divider></mat-divider>
+    </div>
+
+    <!-- User Info -->
+    <div class="user-info" *ngIf="isAuthenticated && currentUser">
+      <div class="user-avatar">
+        <mat-icon>account_circle</mat-icon>
+      </div>
+      <div class="user-details">
+        <div class="user-name">{{ currentUser.fullName }}</div>
+        <div class="user-role">{{ currentUser.role?.name || 'User' }}</div>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <!-- Navigation Menu -->
+    <mat-nav-list class="navigation-list">
+      <mat-list-item 
+        *ngFor="let item of navigationItems" 
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        (click)="onNavigate(item.route)">
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <div matListItemTitle>{{ item.label }}</div>
+        <div matListItemLine class="nav-description">{{ item.description }}</div>
+      </mat-list-item>
+    </mat-nav-list>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <mat-divider></mat-divider>
+      <div class="footer-actions">
+        <button 
+          mat-button 
+          class="logout-button"
+          (click)="onLogout()"
+          *ngIf="isAuthenticated">
+          <mat-icon>logout</mat-icon>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <!-- Main Content Area -->
+  <mat-sidenav-content class="main-content">
+    <ng-content></ng-content>
+  </mat-sidenav-content>
+</mat-sidenav-container>

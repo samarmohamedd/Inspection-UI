@@ -1,0 +1,185 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <mat-icon>dashboard</mat-icon>
+        Dashboard
+      </h1>
+      <p class="page-description" *ngIf="user">
+        {{ getGreeting() }}, {{ user.fullName }}! Here's your inspection system overview.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button
+        mat-icon-button
+        (click)="onRefresh()"
+        matTooltip="Refresh Dashboard"
+        [disabled]="loading">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-container">
+    <mat-icon color="warn">error</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="onRefresh()">
+      Try Again
+    </button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && !error" class="dashboard-content">
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <!-- Entities Stats -->
+      <mat-card class="stat-card entities-card">
+        <mat-card-content>
+          <div class="stat-header">
+            <mat-icon class="stat-icon">business</mat-icon>
+            <div class="stat-info">
+              <h3>Entities</h3>
+              <div class="stat-numbers">
+                <span class="primary-stat">{{ stats.totalEntities }}</span>
+                <span class="secondary-stat">{{ stats.activeEntities }} active</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="onNavigateToEntities()">
+            View All
+          </button>
+          <button mat-button (click)="onCreateEntity()">
+            <mat-icon>add</mat-icon>
+            Add New
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <!-- Inspectors Stats -->
+      <mat-card class="stat-card inspectors-card">
+        <mat-card-content>
+          <div class="stat-header">
+            <mat-icon class="stat-icon">people</mat-icon>
+            <div class="stat-info">
+              <h3>Inspectors</h3>
+              <div class="stat-numbers">
+                <span class="primary-stat">{{ stats.totalInspectors }}</span>
+                <span class="secondary-stat">{{ stats.activeInspectors }} active</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="onNavigateToInspectors()">
+            View All
+          </button>
+          <button mat-button (click)="onCreateInspector()">
+            <mat-icon>add</mat-icon>
+            Add New
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <!-- Visits Stats -->
+      <mat-card class="stat-card visits-card">
+        <mat-card-content>
+          <div class="stat-header">
+            <mat-icon class="stat-icon">assignment</mat-icon>
+            <div class="stat-info">
+              <h3>Visits</h3>
+              <div class="stat-numbers">
+                <span class="primary-stat">{{ stats.totalVisits }}</span>
+                <span class="secondary-stat">{{ stats.scheduledVisits }} scheduled</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="onNavigateToVisits()">
+            View All
+          </button>
+          <button mat-button (click)="onScheduleVisit()">
+            <mat-icon>add</mat-icon>
+            Schedule
+          </button>
+        </mat-card-actions>
+      </mat-card>
+
+      <!-- Completed Visits Stats -->
+      <mat-card class="stat-card completed-card">
+        <mat-card-content>
+          <div class="stat-header">
+            <mat-icon class="stat-icon">check_circle</mat-icon>
+            <div class="stat-info">
+              <h3>Completed</h3>
+              <div class="stat-numbers">
+                <span class="primary-stat">{{ stats.completedVisits }}</span>
+                <span class="secondary-stat">inspections done</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions>
+          <button mat-button color="primary" (click)="onNavigateToVisits()">
+            View Reports
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions-section">
+      <h2>Quick Actions</h2>
+      <div class="actions-grid">
+        <mat-card class="action-card">
+          <mat-card-content>
+            <mat-icon class="action-icon">add_task</mat-icon>
+            <h3>Schedule Visit</h3>
+            <p>Schedule a new inspection visit</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-raised-button color="primary" (click)="onScheduleVisit()">
+              Schedule Now
+            </button>
+          </mat-card-actions>
+        </mat-card>
+
+        <mat-card class="action-card">
+          <mat-card-content>
+            <mat-icon class="action-icon">business</mat-icon>
+            <h3>Add Entity</h3>
+            <p>Register a new entity for inspection</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-raised-button color="primary" (click)="onCreateEntity()">
+              Add Entity
+            </button>
+          </mat-card-actions>
+        </mat-card>
+
+        <mat-card class="action-card">
+          <mat-card-content>
+            <mat-icon class="action-icon">person_add</mat-icon>
+            <h3>Add Inspector</h3>
+            <p>Add a new inspector to the system</p>
+          </mat-card-content>
+          <mat-card-actions>
+            <button mat-raised-button color="primary" (click)="onCreateInspector()">
+              Add Inspector
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+</div>

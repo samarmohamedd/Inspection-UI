@@ -1,0 +1,125 @@
+<div class="entity-form-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <mat-icon>{{ isEditMode ? 'edit' : 'add' }}</mat-icon>
+        {{ isEditMode ? 'Edit Entity' : 'Create New Entity' }}
+      </h1>
+      <p class="page-description">
+        {{ isEditMode ? 'Update entity information' : 'Add a new entity to the inspection system' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading entity...</p>
+  </div>
+
+  <!-- Form -->
+  <mat-card *ngIf="!loading" class="form-card">
+    <mat-card-content>
+      <form [formGroup]="entityForm" (ngSubmit)="onSubmit()" novalidate>
+        
+        <!-- Entity Name -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Entity Name</mat-label>
+          <input 
+            matInput 
+            type="text" 
+            formControlName="name"
+            placeholder="Enter entity name"
+            [attr.aria-describedby]="hasFieldError('name') ? 'name-error' : null">
+          <mat-icon matSuffix>business</mat-icon>
+          <mat-error id="name-error" *ngIf="hasFieldError('name')">
+            {{ getFieldError('name') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Address -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Address</mat-label>
+          <textarea 
+            matInput 
+            formControlName="address"
+            placeholder="Enter full address"
+            rows="3"
+            [attr.aria-describedby]="hasFieldError('address') ? 'address-error' : null">
+          </textarea>
+          <mat-icon matSuffix>location_on</mat-icon>
+          <mat-error id="address-error" *ngIf="hasFieldError('address')">
+            {{ getFieldError('address') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Category -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Category</mat-label>
+          <mat-select 
+            formControlName="category"
+            [attr.aria-describedby]="hasFieldError('category') ? 'category-error' : null">
+            <mat-option *ngFor="let option of categoryOptions" [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>category</mat-icon>
+          <mat-error id="category-error" *ngIf="hasFieldError('category')">
+            {{ getFieldError('category') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Active Status (only in edit mode) -->
+        <div *ngIf="isEditMode" class="checkbox-field">
+          <mat-checkbox formControlName="isActive">
+            Active Entity
+          </mat-checkbox>
+          <p class="field-hint">
+            Inactive entities will not be available for new inspections
+          </p>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button 
+            type="button"
+            mat-button 
+            (click)="onCancel()"
+            [disabled]="saving">
+            Cancel
+          </button>
+          
+          <button 
+            type="submit"
+            mat-raised-button 
+            color="primary"
+            [disabled]="saving || entityForm.invalid">
+            <mat-spinner *ngIf="saving" diameter="20" class="button-spinner"></mat-spinner>
+            <mat-icon *ngIf="!saving">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+            <span *ngIf="!saving">{{ isEditMode ? 'Update Entity' : 'Create Entity' }}</span>
+            <span *ngIf="saving">{{ isEditMode ? 'Updating...' : 'Creating...' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Form Guidelines -->
+  <mat-card class="guidelines-card" *ngIf="!loading">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>info</mat-icon>
+        Guidelines
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ul class="guidelines-list">
+        <li>Entity name should be descriptive and unique</li>
+        <li>Provide complete address including city and postal code</li>
+        <li>Select the most appropriate category for the entity</li>
+        <li *ngIf="isEditMode">Inactive entities cannot be assigned to new inspections</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

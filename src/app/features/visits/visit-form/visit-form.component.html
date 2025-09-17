@@ -1,0 +1,156 @@
+<div class="visit-form-container">
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <mat-icon>{{ isEditMode ? 'edit_calendar' : 'add_task' }}</mat-icon>
+        {{ isEditMode ? 'Edit Visit' : 'Schedule New Visit' }}
+      </h1>
+      <p class="page-description">
+        {{ isEditMode ? 'Update visit information and status' : 'Schedule a new inspection visit' }}
+      </p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading visit...</p>
+  </div>
+
+  <!-- Form -->
+  <mat-card *ngIf="!loading" class="form-card">
+    <mat-card-content>
+      <form [formGroup]="visitForm" (ngSubmit)="onSubmit()" novalidate>
+        
+        <!-- Entity Selection -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Entity to Inspect</mat-label>
+          <mat-select 
+            formControlName="entityToInspectId"
+            [attr.aria-describedby]="hasFieldError('entityToInspectId') ? 'entity-error' : null">
+            <mat-option value="">Select an entity</mat-option>
+            <mat-option *ngFor="let entity of entities" [value]="entity.id">
+              <div class="entity-option">
+                <strong>{{ entity.name }}</strong>
+                <div class="entity-address">{{ entity.address }}</div>
+              </div>
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>business</mat-icon>
+          <mat-error id="entity-error" *ngIf="hasFieldError('entityToInspectId')">
+            {{ getFieldError('entityToInspectId') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Inspector Selection -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Inspector</mat-label>
+          <mat-select 
+            formControlName="inspectorId"
+            [attr.aria-describedby]="hasFieldError('inspectorId') ? 'inspector-error' : null">
+            <mat-option value="">Select an inspector</mat-option>
+            <mat-option *ngFor="let inspector of inspectors" [value]="inspector.id">
+              <div class="inspector-option">
+                <strong>{{ inspector.fullName }}</strong>
+                <div class="inspector-email">{{ inspector.email }}</div>
+              </div>
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>person</mat-icon>
+          <mat-error id="inspector-error" *ngIf="hasFieldError('inspectorId')">
+            {{ getFieldError('inspectorId') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Scheduled Date -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Scheduled Date & Time</mat-label>
+          <input 
+            matInput 
+            type="datetime-local"
+            formControlName="scheduledDate"
+            [attr.aria-describedby]="hasFieldError('scheduledDate') ? 'date-error' : null">
+          <mat-icon matSuffix>schedule</mat-icon>
+          <mat-error id="date-error" *ngIf="hasFieldError('scheduledDate')">
+            {{ getFieldError('scheduledDate') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Status (only in edit mode) -->
+        <mat-form-field *ngIf="isEditMode" appearance="outline" class="full-width">
+          <mat-label>Status</mat-label>
+          <mat-select 
+            formControlName="status"
+            [attr.aria-describedby]="hasFieldError('status') ? 'status-error' : null">
+            <mat-option *ngFor="let option of statusOptions" [value]="option.value">
+              {{ option.label }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>flag</mat-icon>
+          <mat-error id="status-error" *ngIf="hasFieldError('status')">
+            {{ getFieldError('status') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Notes -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Notes</mat-label>
+          <textarea 
+            matInput 
+            formControlName="notes"
+            placeholder="Add any additional notes or special instructions"
+            rows="4"
+            [attr.aria-describedby]="hasFieldError('notes') ? 'notes-error' : null">
+          </textarea>
+          <mat-icon matSuffix>note</mat-icon>
+          <mat-error id="notes-error" *ngIf="hasFieldError('notes')">
+            {{ getFieldError('notes') }}
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+          <button 
+            type="button"
+            mat-button 
+            (click)="onCancel()"
+            [disabled]="saving">
+            Cancel
+          </button>
+          
+          <button 
+            type="submit"
+            mat-raised-button 
+            color="primary"
+            [disabled]="saving || visitForm.invalid">
+            <mat-spinner *ngIf="saving" diameter="20" class="button-spinner"></mat-spinner>
+            <mat-icon *ngIf="!saving">{{ isEditMode ? 'save' : 'add_task' }}</mat-icon>
+            <span *ngIf="!saving">{{ isEditMode ? 'Update Visit' : 'Schedule Visit' }}</span>
+            <span *ngIf="saving">{{ isEditMode ? 'Updating...' : 'Scheduling...' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Form Guidelines -->
+  <mat-card class="guidelines-card" *ngIf="!loading">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>info</mat-icon>
+        Guidelines
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <ul class="guidelines-list">
+        <li>Select an active entity that requires inspection</li>
+        <li>Choose an available inspector for the visit</li>
+        <li>Schedule the visit at least 24 hours in advance</li>
+        <li>Add any special instructions or requirements in the notes</li>
+        <li *ngIf="isEditMode">Update the status as the visit progresses</li>
+        <li *ngIf="!isEditMode">New visits are automatically set to "Scheduled" status</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>

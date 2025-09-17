@@ -1,0 +1,213 @@
+.visit-form-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.page-header {
+  margin-bottom: 24px;
+  padding: 0 4px;
+
+  .header-content {
+    .page-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--mat-sys-on-surface);
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: var(--mat-sys-primary);
+      }
+    }
+
+    .page-description {
+      margin: 0;
+      color: var(--mat-sys-on-surface-variant);
+      font-size: 14px;
+    }
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+
+  mat-spinner {
+    margin-bottom: 16px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.form-card {
+  margin-bottom: 24px;
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .entity-option,
+  .inspector-option {
+    padding: 4px 0;
+
+    strong {
+      display: block;
+      color: var(--mat-sys-on-surface);
+      font-size: 14px;
+    }
+
+    .entity-address,
+    .inspector-email {
+      color: var(--mat-sys-on-surface-variant);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+
+    button {
+      min-width: 120px;
+
+      .button-spinner {
+        margin-right: 8px;
+      }
+
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+}
+
+.guidelines-card {
+  mat-card-header {
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+
+      mat-icon {
+        color: var(--mat-sys-primary);
+      }
+    }
+  }
+
+  .guidelines-list {
+    margin: 0;
+    padding-left: 20px;
+
+    li {
+      margin-bottom: 8px;
+      color: var(--mat-sys-on-surface-variant);
+      font-size: 14px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// Form field customizations
+mat-form-field {
+  &.full-width {
+    display: block;
+  }
+
+  mat-icon[matSuffix] {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  // Custom styling for select options
+  .mat-mdc-select-panel {
+    .entity-option,
+    .inspector-option {
+      line-height: 1.4;
+    }
+  }
+}
+
+// Date input styling
+input[type="datetime-local"] {
+  font-family: inherit;
+  font-size: 14px;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .visit-form-container {
+    max-width: none;
+    padding: 0;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    gap: 12px;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .entity-option,
+  .inspector-option {
+    strong {
+      font-size: 13px;
+    }
+
+    .entity-address,
+    .inspector-email {
+      font-size: 11px;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .page-header {
+    .page-title {
+      font-size: 24px;
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+  }
+
+  .guidelines-card {
+    mat-card-header {
+      mat-card-title {
+        font-size: 14px;
+      }
+    }
+
+    .guidelines-list {
+      li {
+        font-size: 13px;
+      }
+    }
+  }
+}

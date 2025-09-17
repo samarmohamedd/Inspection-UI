@@ -1,0 +1,21 @@
+<div class="layout-container" *ngIf="isAuthenticated">
+  <app-sidebar>
+    <div class="content-wrapper">
+      <!-- Main Content Header -->
+      <mat-toolbar class="content-header">
+        <span class="spacer"></span>
+        <!-- Add any global actions or breadcrumbs here -->
+      </mat-toolbar>
+      
+      <!-- Main Content Area -->
+      <div class="content-body">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </app-sidebar>
+</div>
+
+<!-- Show router outlet directly for non-authenticated users -->
+<div class="auth-container" *ngIf="!isAuthenticated">
+  <router-outlet></router-outlet>
+</div>
