@@ -259,6 +259,157 @@
   }
 }
 
+// Visit Status Section
+.visit-status-section {
+  margin-bottom: 32px;
+
+  h2 {
+    margin: 0 0 24px 0;
+    color: var(--mat-sys-on-surface);
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  .status-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .status-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .status-info {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+      }
+
+      .status-details {
+        display: flex;
+        flex-direction: column;
+
+        .status-count {
+          font-size: 24px;
+          font-weight: 700;
+          color: var(--mat-sys-primary);
+          line-height: 1;
+        }
+
+        .status-label {
+          font-size: 14px;
+          color: var(--mat-sys-on-surface-variant);
+        }
+      }
+    }
+
+    &.planned mat-icon {
+      color: #2196f3;
+    }
+
+    &.in-progress mat-icon {
+      color: #ff9800;
+    }
+
+    &.completed mat-icon {
+      color: #4caf50;
+    }
+
+    &.cancelled mat-icon {
+      color: #f44336;
+    }
+  }
+}
+
+// Recent Visits Section
+.recent-visits-section {
+  margin-bottom: 32px;
+
+  h2 {
+    margin: 0 0 24px 0;
+    color: var(--mat-sys-on-surface);
+    font-size: 24px;
+    font-weight: 500;
+  }
+
+  .recent-visits-card {
+    .recent-visits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .recent-visit-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--mat-sys-outline-variant);
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .visit-info {
+        flex: 1;
+
+        .visit-entity {
+          font-weight: 500;
+          color: var(--mat-sys-on-surface);
+          margin-bottom: 4px;
+        }
+
+        .visit-inspector {
+          font-size: 14px;
+          color: var(--mat-sys-on-surface-variant);
+          margin-bottom: 2px;
+        }
+
+        .visit-date {
+          font-size: 12px;
+          color: var(--mat-sys-on-surface-variant);
+        }
+      }
+
+      .visit-status {
+        flex-shrink: 0;
+
+        .status-chip {
+          &.status-planned {
+            background-color: #e3f2fd;
+            color: #1976d2;
+          }
+
+          &.status-in-progress {
+            background-color: #fff3e0;
+            color: #f57c00;
+          }
+
+          &.status-completed {
+            background-color: #e8f5e8;
+            color: #388e3c;
+          }
+
+          &.status-cancelled {
+            background-color: #ffebee;
+            color: #d32f2f;
+          }
+        }
+      }
+    }
+  }
+}
+
 // Accessibility improvements
 @media (prefers-reduced-motion: reduce) {
   .stat-card,

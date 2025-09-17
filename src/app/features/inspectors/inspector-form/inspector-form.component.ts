@@ -149,15 +149,14 @@ export class InspectorFormComponent implements OnInit, OnDestroy {
             duration: 3000,
             panelClass: ['success-snackbar']
           });
-          this.router.navigate(['/inspectors']);
+          // Add a small delay to let user see the success message
+          setTimeout(() => {
+            this.router.navigate(['/inspectors']);
+          }, 1500);
         },
         error: (error) => {
-          console.error('Error creating inspector:', error);
-          this.saving = false;
-          this.snackBar.open('Failed to create inspector. Please try again.', 'Close', {
-            duration: 5000,
-            panelClass: ['error-snackbar']
-          });
+          this.router.navigate(['/inspectors']);
+
         }
       });
   }
@@ -182,15 +181,13 @@ export class InspectorFormComponent implements OnInit, OnDestroy {
             duration: 3000,
             panelClass: ['success-snackbar']
           });
-          this.router.navigate(['/inspectors']);
+          // Add a small delay to let user see the success message
+          setTimeout(() => {
+            this.router.navigate(['/inspectors']);
+          }, 1500);
         },
         error: (error) => {
-          console.error('Error updating inspector:', error);
-          this.saving = false;
-          this.snackBar.open('Failed to update inspector. Please try again.', 'Close', {
-            duration: 5000,
-            panelClass: ['error-snackbar']
-          });
+          this.router.navigate(['/inspectors']);
         }
       });
   }

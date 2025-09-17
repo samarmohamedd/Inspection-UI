@@ -218,7 +218,7 @@ export class VisitService {
   // Get visit status options
   getStatusOptions(): { value: InspectionStatus; label: string; color: string }[] {
     return [
-      { value: InspectionStatus._1, label: 'Scheduled', color: 'primary' },
+      { value: InspectionStatus._1, label: 'Planned', color: 'primary' },
       { value: InspectionStatus._2, label: 'In Progress', color: 'accent' },
       { value: InspectionStatus._3, label: 'Completed', color: '' },
       { value: InspectionStatus._4, label: 'Cancelled', color: 'warn' }
@@ -286,9 +286,9 @@ export class VisitService {
   canUpdateVisit(visit: InspectionVisitDto): boolean {
     const currentUser = this.authService.getCurrentUser();
 
-    // Admins can update any visit
+    // Admins can only update visits that are in planned status (status 1)
     if (!this.isInspector(currentUser?.roleName)) {
-      return true;
+      return visit.status === InspectionStatus._1;
     }
 
     // Inspectors can only update their own visits that are not completed

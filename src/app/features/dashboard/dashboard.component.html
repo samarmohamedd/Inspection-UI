@@ -46,10 +46,10 @@
           <div class="stat-header">
             <mat-icon class="stat-icon">business</mat-icon>
             <div class="stat-info">
-              <h3>Entities</h3>
+              <h3>Entities Inspected</h3>
               <div class="stat-numbers">
-                <span class="primary-stat">{{ stats.totalEntities }}</span>
-                <span class="secondary-stat">{{ stats.activeEntities }} active</span>
+                <span class="primary-stat">{{ stats.totalEntitiesInspected }}</span>
+                <span class="secondary-stat">This month</span>
               </div>
             </div>
           </div>
@@ -71,10 +71,10 @@
           <div class="stat-header">
             <mat-icon class="stat-icon">people</mat-icon>
             <div class="stat-info">
-              <h3>Inspectors</h3>
+              <h3>Active Inspectors</h3>
               <div class="stat-numbers">
-                <span class="primary-stat">{{ stats.totalInspectors }}</span>
-                <span class="secondary-stat">{{ stats.activeInspectors }} active</span>
+                <span class="primary-stat">{{ stats.totalActiveInspectors }}</span>
+                <span class="secondary-stat">Currently active</span>
               </div>
             </div>
           </div>
@@ -96,10 +96,10 @@
           <div class="stat-header">
             <mat-icon class="stat-icon">assignment</mat-icon>
             <div class="stat-info">
-              <h3>Visits</h3>
+              <h3>Visits This Month</h3>
               <div class="stat-numbers">
-                <span class="primary-stat">{{ stats.totalVisits }}</span>
-                <span class="secondary-stat">{{ stats.scheduledVisits }} scheduled</span>
+                <span class="primary-stat">{{ stats.totalVisitsThisMonth }}</span>
+                <span class="secondary-stat">{{ stats.visitCounts.scheduled }} planned</span>
               </div>
             </div>
           </div>
@@ -108,30 +108,129 @@
           <button mat-button color="primary" (click)="onNavigateToVisits()">
             View All
           </button>
-          <button mat-button (click)="onScheduleVisit()">
+          <button mat-button (click)="onScheduleVisit()" *ngIf="isAdmin">
             <mat-icon>add</mat-icon>
             Schedule
           </button>
         </mat-card-actions>
       </mat-card>
 
-      <!-- Completed Visits Stats -->
-      <mat-card class="stat-card completed-card">
+      <!-- Average Score Card -->
+      <mat-card class="stat-card score-card">
+        <mat-card-content>
+          <div class="stat-header">
+            <mat-icon class="stat-icon">star</mat-icon>
+            <div class="stat-info">
+              <h3>Average Score</h3>
+              <div class="stat-numbers">
+                <span class="primary-stat">{{ getFormattedAverageScore() }}</span>
+                <span class="secondary-stat">This month</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Completion Rate Card -->
+      <mat-card class="stat-card completion-card">
         <mat-card-content>
           <div class="stat-header">
             <mat-icon class="stat-icon">check_circle</mat-icon>
             <div class="stat-info">
-              <h3>Completed</h3>
+              <h3>Completion Rate</h3>
               <div class="stat-numbers">
-                <span class="primary-stat">{{ stats.completedVisits }}</span>
-                <span class="secondary-stat">inspections done</span>
+                <span class="primary-stat">{{ stats.completionRate }}%</span>
+                <span class="secondary-stat">{{ stats.visitCounts.completed }} completed</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Visit Status Breakdown -->
+    <div class="visit-status-section" *ngIf="stats.visitCounts.total > 0">
+      <h2>Visit Status Overview</h2>
+      <div class="status-cards">
+        <mat-card class="status-card planned">
+          <mat-card-content>
+            <div class="status-info">
+              <mat-icon>schedule</mat-icon>
+              <div class="status-details">
+                <span class="status-count">{{ stats.visitCounts.scheduled }}</span>
+                <span class="status-label">Planned</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="status-card in-progress">
+          <mat-card-content>
+            <div class="status-info">
+              <mat-icon>play_circle</mat-icon>
+              <div class="status-details">
+                <span class="status-count">{{ stats.visitCounts.inProgress }}</span>
+                <span class="status-label">In Progress</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="status-card completed">
+          <mat-card-content>
+            <div class="status-info">
+              <mat-icon>check_circle</mat-icon>
+              <div class="status-details">
+                <span class="status-count">{{ stats.visitCounts.completed }}</span>
+                <span class="status-label">Completed</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="status-card cancelled">
+          <mat-card-content>
+            <div class="status-info">
+              <mat-icon>cancel</mat-icon>
+              <div class="status-details">
+                <span class="status-count">{{ stats.visitCounts.cancelled }}</span>
+                <span class="status-label">Cancelled</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Recent Visits Section -->
+    <div class="recent-visits-section" *ngIf="stats.recentVisits.length > 0">
+      <h2>Recent Visits</h2>
+      <mat-card class="recent-visits-card">
+        <mat-card-content>
+          <div class="recent-visits-list">
+            <div *ngFor="let visit of stats.recentVisits" class="recent-visit-item">
+              <div class="visit-info">
+                <div class="visit-entity">{{ visit.entityName }}</div>
+                <div class="visit-inspector">Inspector: {{ visit.inspectorName }}</div>
+                <div class="visit-date">{{ visit.scheduledAt | date:'short' }}</div>
+              </div>
+              <div class="visit-status">
+                <mat-chip [ngClass]="{
+                  'status-chip': true,
+                  'status-planned': visit.status === 1,
+                  'status-in-progress': visit.status === 2,
+                  'status-completed': visit.status === 3,
+                  'status-cancelled': visit.status === 4
+                }">
+                  {{ getVisitStatusLabel(visit.status) }}
+                </mat-chip>
               </div>
             </div>
           </div>
         </mat-card-content>
         <mat-card-actions>
           <button mat-button color="primary" (click)="onNavigateToVisits()">
-            View Reports
+            View All Visits
           </button>
         </mat-card-actions>
       </mat-card>

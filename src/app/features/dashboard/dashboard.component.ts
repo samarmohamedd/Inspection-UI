@@ -7,22 +7,27 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatGridListModule } from '@angular/material/grid-list';
-import { Subject, takeUntil, forkJoin } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 import { AuthService } from '../../core/services/auth.service';
 import { AuthUser } from '../../core/models/auth.models';
-import { EntityService } from '../entities/services/entity.service';
-import { InspectorService } from '../inspectors/services/inspector.service';
-import { VisitService } from '../visits/services/visit.service';
+import { DashboardService } from './services/dashboard.service';
+import { DashboardDto, VisitCountsByStatus, RecentVisitDto } from '../../services/api-client.generated';
 
 interface DashboardStats {
-  totalEntities: number;
-  activeEntities: number;
-  totalInspectors: number;
-  activeInspectors: number;
-  totalVisits: number;
-  scheduledVisits: number;
-  completedVisits: number;
+  totalEntitiesInspected: number;
+  totalActiveInspectors: number;
+  totalVisitsThisMonth: number;
+  averageScoreThisMonth: number;
+  visitCounts: {
+    scheduled: number;
+    inProgress: number;
+    completed: number;
+    cancelled: number;
+    total: number;
+  };
+  recentVisits: RecentVisitDto[];
+  completionRate: number;
 }
 
 @Component({
@@ -47,22 +52,26 @@ export class DashboardComponent implements OnInit, OnDestroy {
   isAdmin = false;
 
   stats: DashboardStats = {
-    totalEntities: 0,
-    activeEntities: 0,
-    totalInspectors: 0,
-    activeInspectors: 0,
-    totalVisits: 0,
-    scheduledVisits: 0,
-    completedVisits: 0
+    totalEntitiesInspected: 0,
+    totalActiveInspectors: 0,
+    totalVisitsThisMonth: 0,
+    averageScoreThisMonth: 0,
+    visitCounts: {
+      scheduled: 0,
+      inProgress: 0,
+      completed: 0,
+      cancelled: 0,
+      total: 0
+    },
+    recentVisits: [],
+    completionRate: 0
   };
 
   private destroy$ = new Subject<void>();
 
   constructor(
     private authService: AuthService,
-    private entityService: EntityService,
-    private inspectorService: InspectorService,
-    private visitService: VisitService,
+    private dashboardService: DashboardService,
     private router: Router
   ) {}
 
@@ -97,37 +106,36 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = null;
 
-    forkJoin({
-      entities: this.entityService.loadEntities(),
-      inspectors: this.inspectorService.loadInspectors(),
-      visits: this.visitService.loadVisits()
-    }).pipe(takeUntil(this.destroy$))
-    .subscribe({
-      next: (data) => {
-        this.calculateStats(data);
-        this.loading = false;
-      },
-      error: (error) => {
-        console.error('Error loading dashboard data:', error);
-        this.error = 'Failed to load dashboard data. Please try again.';
-        this.loading = false;
-      }
-    });
+    this.dashboardService.getDashboardData()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (dashboardData) => {
+          this.processStats(dashboardData);
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Error loading dashboard data:', error);
+          this.error = 'Failed to load dashboard data. Please try again.';
+          this.loading = false;
+        }
+      });
   }
 
-  private calculateStats(data: any): void {
-    // Entity stats
-    this.stats.totalEntities = data.entities.length;
-    this.stats.activeEntities = data.entities.filter((e: any) => e.isActive !== false).length;
+  private processStats(dashboardData: DashboardDto): void {
+    // Extract data from dashboard API response
+    this.stats.totalEntitiesInspected = dashboardData.totalEntitiesInspected || 0;
+    this.stats.totalActiveInspectors = dashboardData.totalActiveInspectors || 0;
+    this.stats.totalVisitsThisMonth = dashboardData.totalVisitsThisMonth || 0;
+    this.stats.averageScoreThisMonth = dashboardData.averageScoreThisMonth || 0;
 
-    // Inspector stats
-    this.stats.totalInspectors = data.inspectors.length;
-    this.stats.activeInspectors = data.inspectors.filter((i: any) => i.isActive !== false).length;
+    // Process visit counts
+    this.stats.visitCounts = this.dashboardService.getVisitStatusCounts(dashboardData.visitCountsByStatus);
 
-    // Visit stats
-    this.stats.totalVisits = data.visits.length;
-    this.stats.scheduledVisits = data.visits.filter((v: any) => v.status === 0).length; // VisitStatus.Scheduled
-    this.stats.completedVisits = data.visits.filter((v: any) => v.status === 2).length; // VisitStatus.Completed
+    // Process recent visits
+    this.stats.recentVisits = this.dashboardService.formatRecentVisits(dashboardData.recentVisits);
+
+    // Calculate completion rate
+    this.stats.completionRate = this.dashboardService.getCompletionRate(dashboardData.visitCountsByStatus);
   }
 
   onNavigateToEntities(): void {
@@ -167,5 +175,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  getFormattedAverageScore(): string {
+    return this.dashboardService.getFormattedAverageScore(this.stats.averageScoreThisMonth);
+  }
+
+  getVisitStatusLabel(status?: number): string {
+    switch (status) {
+      case 1: return 'Planned';
+      case 2: return 'In Progress';
+      case 3: return 'Completed';
+      case 4: return 'Cancelled';
+      default: return 'Unknown';
+    }
   }
 }

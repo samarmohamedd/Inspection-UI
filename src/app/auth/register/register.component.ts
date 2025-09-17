@@ -127,7 +127,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (user) => {
             console.log('Registration successful:', user);
-            this.router.navigate(['/dashboard']);
+
+            // Determine redirect URL based on user role
+            const redirectUrl = this.getRedirectUrl(user);
+            this.router.navigate([redirectUrl]);
           },
           error: (error) => {
             console.error('Registration failed:', error);
@@ -136,6 +139,19 @@ export class RegisterComponent implements OnInit, OnDestroy {
         });
     } else {
       this.markFormGroupTouched();
+    }
+  }
+
+  private getRedirectUrl(user: any): string {
+    // Check if user is admin
+    const userRole = user.roleName || '';
+    const isAdmin = userRole.toLowerCase() === 'administrator' || userRole.toLowerCase() === 'admin';
+
+    // Redirect based on role
+    if (isAdmin) {
+      return '/dashboard';
+    } else {
+      return '/visits'; // Inspector visits for non-admin users
     }
   }
 

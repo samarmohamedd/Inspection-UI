@@ -58,13 +58,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
       description: 'Manage entities to inspect',
       adminOnly: true
     },
-    {
-      label: 'Inspectors',
-      icon: 'people',
-      route: '/inspectors',
-      description: 'Manage inspector accounts',
-      adminOnly: true
-    },
+    // {
+    //   label: 'Inspectors',
+    //   icon: 'people',
+    //   route: '/inspectors',
+    //   description: 'Manage inspector accounts',
+    //   adminOnly: true
+    // },
     {
       label: 'Inspector Visits',
       icon: 'assignment',

@@ -56,7 +56,7 @@ export class VisitFormComponent implements OnInit, OnDestroy {
   entities: EntityToInspectDto[] = [];
   inspectors: InspectorDto[] = [];
   statusOptions = [
-    { value: InspectionStatus._1, label: 'Scheduled' },
+    { value: InspectionStatus._1, label: 'Planned' },
     { value: InspectionStatus._2, label: 'In Progress' },
     { value: InspectionStatus._3, label: 'Completed' },
     { value: InspectionStatus._4, label: 'Cancelled' }
@@ -146,9 +146,16 @@ export class VisitFormComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (visit) => {
-          // Check if inspector is trying to edit a visit that's not theirs
+          // Check if current user can update this visit
           if (!this.visitService.canUpdateVisit(visit)) {
-            this.snackBar.open('You do not have permission to edit this visit.', 'Close', {
+            const isAdmin = !this.visitService.isCurrentUserInspector();
+            let errorMessage = 'You do not have permission to edit this visit.';
+
+            if (isAdmin && visit.status !== InspectionStatus._1) {
+              errorMessage = 'Visits can only be edited when they are in planned status.';
+            }
+
+            this.snackBar.open(errorMessage, 'Close', {
               duration: 5000,
               panelClass: ['error-snackbar']
             });
@@ -160,12 +167,7 @@ export class VisitFormComponent implements OnInit, OnDestroy {
           this.loading = false;
         },
         error: (error) => {
-          console.error('Error loading visit:', error);
-          this.loading = false;
-          this.snackBar.open('Failed to load visit. Please try again.', 'Close', {
-            duration: 5000,
-            panelClass: ['error-snackbar']
-          });
+          
           this.router.navigate(['/visits']);
         }
       });
@@ -220,15 +222,14 @@ export class VisitFormComponent implements OnInit, OnDestroy {
             duration: 3000,
             panelClass: ['success-snackbar']
           });
-          this.router.navigate(['/visits']);
+          // Add a small delay to let user see the success message
+          setTimeout(() => {
+            this.router.navigate(['/visits']);
+          }, 1500);
         },
         error: (error) => {
-          console.error('Error creating visit:', error);
-          this.saving = false;
-          this.snackBar.open('Failed to schedule visit. Please try again.', 'Close', {
-            duration: 5000,
-            panelClass: ['error-snackbar']
-          });
+          this.router.navigate(['/visits']);
+      
         }
       });
   }
@@ -254,15 +255,13 @@ export class VisitFormComponent implements OnInit, OnDestroy {
             duration: 3000,
             panelClass: ['success-snackbar']
           });
-          this.router.navigate(['/visits']);
+          // Add a small delay to let user see the success message
+          setTimeout(() => {
+            this.router.navigate(['/visits']);
+          }, 1500);
         },
         error: (error) => {
-          console.error('Error updating visit:', error);
-          this.saving = false;
-          this.snackBar.open('Failed to update visit. Please try again.', 'Close', {
-            duration: 5000,
-            panelClass: ['error-snackbar']
-          });
+          this.router.navigate(['/visits']);
         }
       });
   }
